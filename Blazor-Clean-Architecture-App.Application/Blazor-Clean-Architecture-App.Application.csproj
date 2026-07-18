@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+	<TargetFramework>net10.0</TargetFramework>
+	<RootNamespace>Blazor_Clean_Architecture_App.Application</RootNamespace>
+	<AssemblyName>Blazor_Clean_Architecture_App.Application</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\Blazor-Clean-Architecture-App.Domain\Blazor-Clean-Architecture-App.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<PackageReference Include="AutoMapper" />
+	<PackageReference Include="MediatR" />
+  </ItemGroup>
+</Project>

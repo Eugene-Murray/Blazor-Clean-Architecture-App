@@ -1,0 +1,142 @@
+@page "/todo"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@inject HttpClient Http
+
+<PageTitle>ToDo</PageTitle>
+
+<h1>Clean Architecture ToDo</h1>
+
+<div class="mb-3">
+	<label class="form-label" for="todoDescription">Description</label>
+	<div class="input-group">
+		<input id="todoDescription" class="form-control" @bind="newItemDescription" />
+		<button class="btn btn-primary" @onclick="CreateItem" disabled="@isSubmitting">Add</button>
+	</div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+	<div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (items.Count == 0)
+{
+	<p>No items yet.</p>
+}
+else
+{
+	<ul class="list-group">
+		@foreach (var item in items)
+		{
+			<li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+				<span class="flex-grow-1">@item.Description</span>
+				<div class="d-flex align-items-center gap-2">
+					@if (!item.IsDone)
+					{
+						<button class="btn btn-sm btn-outline-success" @onclick="() => CompleteItem(item.Id)" disabled="@isSubmitting">Complete</button>
+					}
+					<span class="badge @(item.IsDone ? "text-bg-success" : "text-bg-secondary")">
+						@(item.IsDone ? "Done" : "Open")
+					</span>
+				</div>
+			</li>
+		}
+	</ul>
+}
+
+@code {
+	private readonly List<ToDoItemDto> items = [];
+	private string newItemDescription = string.Empty;
+	private string? errorMessage;
+	private bool isSubmitting;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadItems();
+	}
+
+	private async Task LoadItems()
+	{
+		errorMessage = null;
+
+		try
+		{
+			var response = await Http.GetFromJsonAsync<List<ToDoItemDto>>("/api/todo-items");
+			items.Clear();
+
+			if (response is not null)
+			{
+				items.AddRange(response);
+			}
+		}
+		catch
+		{
+			errorMessage = "Unable to load to-do items.";
+		}
+	}
+
+	private async Task CreateItem()
+	{
+		if (string.IsNullOrWhiteSpace(newItemDescription))
+		{
+			return;
+		}
+
+		errorMessage = null;
+		isSubmitting = true;
+
+		try
+		{
+			var request = new CreateToDoItemRequest(newItemDescription.Trim());
+			var response = await Http.PostAsJsonAsync("/api/todo-items", request);
+
+			if (response.IsSuccessStatusCode)
+			{
+				newItemDescription = string.Empty;
+				await LoadItems();
+			}
+			else
+			{
+				errorMessage = "Unable to create to-do item.";
+			}
+		}
+		catch
+		{
+			errorMessage = "Unable to create to-do item.";
+		}
+		finally
+		{
+			isSubmitting = false;
+		}
+	}
+
+	private async Task CompleteItem(int id)
+	{
+		errorMessage = null;
+		isSubmitting = true;
+
+		try
+		{
+			var response = await Http.PutAsync($"/api/todo-items/{id}/complete", content: null);
+
+			if (response.IsSuccessStatusCode)
+			{
+				await LoadItems();
+			}
+			else
+			{
+				errorMessage = "Unable to complete to-do item.";
+			}
+		}
+		catch
+		{
+			errorMessage = "Unable to complete to-do item.";
+		}
+		finally
+		{
+			isSubmitting = false;
+		}
+	}
+
+	private sealed record CreateToDoItemRequest(string Description);
+}

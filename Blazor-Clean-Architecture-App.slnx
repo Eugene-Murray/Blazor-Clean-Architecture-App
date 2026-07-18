@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/UI/">
+    <Project Path="Blazor-Clean-Architecture-App.Client/Blazor-Clean-Architecture-App.Client.csproj" />
+    <Project Path="Blazor-Clean-Architecture-App/Blazor-Clean-Architecture-App.csproj" />
+  </Folder>
+  <Project Path="Blazor-Clean-Architecture-App.Application/Blazor-Clean-Architecture-App.Application.csproj" />
+  <Project Path="Blazor-Clean-Architecture-App.Domain/Blazor-Clean-Architecture-App.Domain.csproj" />
+  <Project Path="Blazor-Clean-Architecture-App.Infrastructure/Blazor-Clean-Architecture-App.Infrastructure.csproj" />
+</Solution>
